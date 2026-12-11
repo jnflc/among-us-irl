@@ -120,8 +120,8 @@ table { border-collapse: collapse; width: 100%; }
 .mirror-word { font-size: 22pt; line-height: 26pt; letter-spacing: 1px; }
 .mirror-word.long { font-size: 18pt; }
 
-/* Zettel „Eingefroren“: groß und gut sichtbar */
+/* Geist-Schilder: groß und gut sichtbar */
 .frozen { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); }
 .frozen-slip { padding: 6mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 3mm; }
-.frozen-title { background: #1A1A1A; color: #fff; font-size: 30pt; line-height: 34pt; font-weight: 900; letter-spacing: 1px; padding: 2mm 5mm; }
+.frozen-title { background: #1A1A1A; color: #fff; font-size: 44pt; line-height: 48pt; font-weight: 900; letter-spacing: 4px; padding: 2mm 8mm; }
 .frozen-text { font-size: 16pt; line-height: 20pt; font-weight: 700; }
