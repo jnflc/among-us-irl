@@ -146,18 +146,116 @@
     });
     $('btn-reset').addEventListener('click', () => { if (confirm('Alle Einstellungen auf den Standard zurücksetzen?')) { cfg = clone(DEFAULT); fillGeneral(); changed(true); } });
     $('btn-print').addEventListener('click', () => window.print());
+    $('btn-pdf').addEventListener('click', makePdf);
     $('f-zoom').addEventListener('input', (e) => { document.documentElement.style.setProperty('--z', e.target.value); });
   }
 
   let timer = null;
   function changed(redrawForm, noFormRedraw) {
     save();
-    splitCover = false;
     if (redrawForm) { drawRooms(); drawStaff(); }
     clearTimeout(timer); timer = setTimeout(render, noFormRedraw ? 300 : 50);
   }
 
-  let splitCover = false;
+  // Ist der Inhalt höher als die Seite?
+  function overflows(inner) {
+    const top = inner.getBoundingClientRect().top;
+    const bottom = [...inner.children].reduce((m, c) => Math.max(m, c.getBoundingClientRect().bottom), top);
+    const zoom = inner.getBoundingClientRect().height / inner.offsetHeight || 1;
+    return inner.scrollHeight > inner.clientHeight + 2 || (bottom - top) / zoom > inner.clientHeight + 2;
+  }
+
+  // Textseiten automatisch auf Folgeseiten umbrechen
+  function paginate() {
+    let guard = 0;
+    for (let k = 0; k < document.querySelectorAll('#pages .page-wrap').length && guard < 400; k++) {
+      const wrap = document.querySelectorAll('#pages .page-wrap')[k];
+      const pg = wrap.querySelector('.page');
+      if (!pg.classList.contains('flow')) continue;
+      const inner = pg.querySelector('.page-in');
+      if (!overflows(inner)) continue;
+      const nw = document.createElement('div');
+      nw.className = 'page-wrap';
+      nw.innerHTML = `<div class="page-no"></div><section class="page flow" data-kind="${pg.dataset.kind}-weiter"><div class="${inner.className}"></div></section>`;
+      wrap.after(nw);
+      const target = nw.querySelector('.page-in');
+      while (overflows(inner) && guard++ < 400) {
+        const kids = [...inner.children].filter((c) => !c.classList.contains('logo') && !c.classList.contains('logo-space'));
+        if (kids.length <= 1) {
+          const only = kids[0];
+          if (only && /^(UL|OL)$/.test(only.tagName) && only.children.length > 1) { moveListItem(only, target); continue; }
+          break;
+        }
+        const last = kids[kids.length - 1];
+        // Listen lieber Punkt für Punkt umbrechen
+        if (/^(UL|OL)$/.test(last.tagName) && last.children.length > 1) { moveListItem(last, target); continue; }
+        target.prepend(last);
+      }
+      if (!target.children.length) nw.remove();
+    }
+  }
+  function moveListItem(list, target) {
+    let cont = target.firstElementChild;
+    if (!cont || cont.tagName !== list.tagName || !cont.dataset.cont) {
+      cont = document.createElement(list.tagName);
+      cont.className = list.className; cont.dataset.cont = '1';
+      target.prepend(cont);
+    }
+    cont.prepend(list.lastElementChild);
+    if (list.tagName === 'OL') cont.setAttribute('start', String(list.children.length + 1));
+  }
+
+  // Seitenzahlen in den Texten einsetzen
+  function fillRefs() {
+    const pages = [...document.querySelectorAll('#pages .page')];
+    const first = (k) => pages.findIndex((p) => p.dataset.kind === k) + 1;
+    const map = { total: pages.length, material: first('material'), rules: first('rules'), kids: first('kids'), kids2: first('kids2'), staff: first('staff'), solutions: first('solutions') || first('staff') };
+    pages.forEach((p) => {
+      if (p.innerHTML.includes('{{ref:')) p.innerHTML = p.innerHTML.replace(/\{\{ref:(\w+)\}\}/g, (_, k) => map[k]);
+    });
+  }
+
+  // PDF im Browser erzeugen: ohne Kopf- und Fußzeilen, ohne Ränder, jede Seite genau A4
+  function loadScript(src) {
+    return new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => fail(new Error('Konnte ' + src + ' nicht laden')); document.head.appendChild(sc); });
+  }
+  let pdfBusy = false;
+  async function makePdf() {
+    if (pdfBusy) return;
+    pdfBusy = true;
+    const btn = $('btn-pdf'); const label = btn.textContent;
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position: absolute; left: -12000px; top: 0; width: 210mm;';
+    document.body.appendChild(holder);
+    try {
+      if (!window.html2canvas) await loadScript('js/vendor/html2canvas.min.js');
+      if (!window.jspdf) await loadScript('js/vendor/jspdf.umd.min.js');
+      if (document.fonts) await document.fonts.ready;
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+      const pages = [...document.querySelectorAll('#pages .page')];
+      for (let i = 0; i < pages.length; i++) {
+        btn.textContent = `PDF wird erstellt … ${i + 1}/${pages.length}`;
+        const clone = pages[i].cloneNode(true);
+        clone.classList.remove('overflow');
+        holder.appendChild(clone);
+        const canvas = await window.html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true });
+        const img = canvas.toDataURL('image/jpeg', 0.88);
+        if (i > 0) pdf.addPage('a4', 'portrait');
+        pdf.addImage(img, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        holder.removeChild(clone);
+        canvas.width = canvas.height = 0;
+      }
+      const name = (cfg.title || 'Spielmaterial').replace(/[^A-Za-z0-9ÄÖÜäöüß _.-]/g, '').trim() || 'Spielmaterial';
+      pdf.save(name + '.pdf');
+    } catch (err) {
+      alert('Die PDF konnte nicht erstellt werden: ' + err.message);
+    } finally {
+      holder.remove();
+      btn.textContent = label;
+      pdfBusy = false;
+    }
+  }
+
   function render() {
     const warnings = [];
     let game;
@@ -170,22 +268,25 @@
     game.cfg.logo = logo;
     warnings.push(...game.warnings);
     drawStations(game);
-    const pages = window.renderGame(game, { splitCover });
-    $('pages').innerHTML = pages.map((p, i) => `<div class="page-wrap"><div class="page-no">Seite ${i + 1}</div>${p.html}</div>`).join('');
-    $('page-count').textContent = `${pages.length} Seiten A4`;
-    document.title = `${cfg.title || 'Spielmaterial'} – Druckvorlagen`;
-    // Überlauf prüfen, sobald Schrift und Bilder geladen sind
+    const pages = window.renderGame(game);
+    $('pages').innerHTML = pages.map((p) => `<div class="page-wrap"><div class="page-no"></div>${p.html}</div>`).join('');
     const check = () => {
+      paginate();
+      fillRefs();
       const over = [];
-      document.querySelectorAll('#pages .page').forEach((pg, i) => {
+      const wraps = [...document.querySelectorAll('#pages .page-wrap')];
+      wraps.forEach((w, i) => {
+        w.querySelector('.page-no').textContent = 'Seite ' + (i + 1);
+        const pg = w.querySelector('.page');
         const inner = pg.querySelector('.page-in');
-        const bad = inner.scrollHeight > inner.clientHeight + 2 || [...inner.querySelectorAll('.card, .variant, .half, .slip')].some((el) => el.scrollHeight > el.clientHeight + 2);
+        const bad = overflows(inner) || [...inner.querySelectorAll('.card, .variant, .half, .slip, .frozen-slip')].some((el) => el.scrollHeight > el.clientHeight + 2);
         pg.classList.toggle('overflow', bad);
         if (bad) over.push(i + 1);
       });
-      if (!splitCover && over.includes(1)) { splitCover = true; render(); return; }
+      $('page-count').textContent = `${wraps.length} Seiten A4`;
+      document.title = `${cfg.title || 'Spielmaterial'} – Druckvorlagen`;
       const all = warnings.slice();
-      if (over.length) all.push(`Auf Seite ${over.join(', ')} passt der Inhalt nicht auf A4 (rot markiert). Weniger Aufgaben pro Karte, weniger Varianten oder weniger Mitarbeitende pro Seite helfen.`);
+      if (over.length) all.push(`Auf Seite ${over.join(', ')} passt der Inhalt nicht auf A4 (rot markiert). Weniger Aufgaben pro Karte oder weniger Varianten helfen.`);
       $('warnings').innerHTML = all.length ? '<ul>' + all.map((w) => `<li>${esc(w)}</li>`).join('') + '</ul>' : '';
     };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(check, 50));

@@ -12,7 +12,8 @@
 .page-in { position: absolute; inset: 12mm 16mm 12mm 16mm; display: flex; flex-direction: column; gap: 4.5mm; }
 .page-in.tight { inset: 10mm; gap: 2mm; }
 .page-in.halves { inset: 0; gap: 0; }
-.tri-grid { position: absolute; top: 0; right: 0; z-index: -1; }
+.tri-grid { position: absolute; top: 0; right: 0; z-index: 0; }
+.page-in { z-index: 1; }
 .logo-space { height: 19mm; flex-shrink: 0; }
 .logo { height: 19mm; width: auto; display: block; align-self: flex-start; }
 

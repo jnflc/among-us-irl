@@ -24,13 +24,19 @@
     cells.push([2, 6]);
     const light = new Set(['0,2', '1,5', '0,6']);
     const polys = cells.map(([r, j]) => `<polygon points="${tri(r, j).map(([x, y]) => (x - OX).toFixed(2) + ',' + y.toFixed(2)).join(' ')}" fill="#E40038" fill-opacity="${light.has(r + ',' + j) ? 0.45 : 1}"></polygon>`).join('');
-    return `<svg class="tri-grid" width="360" height="240" viewBox="0 0 360 240" aria-hidden="true">${polys}</svg>`;
+    // als Bild eingebunden, damit es auch in der erzeugten PDF erscheint
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240">${polys}</svg>`;
+    return `<img class="tri-grid" alt="" width="360" height="240" src="data:image/svg+xml;base64,${btoa(svg)}">`;
   }
 
   const logoImg = (cfg) => cfg.logo ? `<img class="logo" src="${cfg.logo}" alt="Logo">` : '<div class="logo-space"></div>';
 
+  // Diese Seiten dürfen automatisch auf Folgeseiten umbrechen
+  const FLOW = new Set(['cover', 'material', 'rules', 'kids', 'kids2', 'solutions']);
+
   function page(kind, inner, opts = {}) {
-    return { kind, html: `<section class="page ${opts.cls || ''}">${opts.grid ? triangleGrid() : ''}<div class="page-in ${opts.inCls || ''}">${inner}</div></section>` };
+    const flow = FLOW.has(kind) ? ' flow' : '';
+    return { kind, html: `<section class="page${flow} ${opts.cls || ''}" data-kind="${kind}">${opts.grid ? triangleGrid() : ''}<div class="page-in ${opts.inCls || ''}">${inner}</div></section>` };
   }
 
   // ---------- Textbausteine ----------
@@ -91,9 +97,6 @@
       <div class="cells"><div class="box"><h3 class="red">Minute 0–${t1}</h3>Begrüßung, Regeln vorlesen (Seite ${refs.rules}), Proberunde</div><div class="box"><h3 class="red">Minute ${t1}–${t2}</h3>${cfg.rounds} Runden à ${cfg.roundMinutes} Minuten</div><div class="box"><h3 class="red">Minute ${t2}–${total}</h3>Auflösung: Wer hat wen verdächtigt?</div></div>`;
     const staffAndRound = `<div class="cols"><div><h2>Mitarbeitende</h2><ul>${staffRows}</ul><p class="small">Jede Person bekommt ihre Mitarbeiterkarte (ab Seite ${refs.staff}).</p></div>
       <div><h2>Neue Runde</h2><ul><li>Rollenzettel einsammeln und neu ziehen lassen</li><li>Aufgabenkarten der nächsten Runde austeilen</li><li>Rätselstationen: oberstes Blatt jedes Stapels weg</li><li>Geist-Schilder einsammeln</li><li>Poster: nächste Zeile, Ziel-Feld einkreisen</li></ul></div></div>`;
-    if (opts.splitCover || cfg.rooms.length > 2 || cfg.staff.length > 3) {
-      return [page('cover', head + prep, { grid: true }), page('cover', `<h1>Ablauf und Mitarbeitende</h1>${flow}${staffAndRound}`)];
-    }
     return [page('cover', head + prep + flow + staffAndRound, { grid: true })];
   }
 
@@ -108,7 +111,7 @@
     sonst.push('1 Wäscheklammer pro Kind, für die Geist-Schilder', 'Klebeband für Stationsschilder und Poster', 'Schere zum Ausschneiden', 'Stühle für alle im Stuhlkreis', 'Uhr oder Handy-Timer für die Rundenzeit');
     return page('material', `
       <h1>Materialliste</h1>
-      <div><h2>Drucken (Schwarz-Weiß, A4)</h2>${chk(`Alle ${totalPages} Seiten je einmal`)}${chk(`Spielanleitung für Kinder (Seiten ${refs.kids}–${refs.kids + 1}): zusätzlich so oft, dass jedes Kind eine hat, mindestens eine für je 2 Kinder`)}</div>
+      <div><h2>Drucken (Schwarz-Weiß, A4)</h2>${chk(`Alle ${totalPages} Seiten je einmal`)}${chk(`Spielanleitung für Kinder (Seiten ${refs.kids}–${refs.kids2}): zusätzlich so oft, dass jedes Kind eine hat, mindestens eine für je 2 Kinder`)}</div>
       <div><h2>Schreibzeug</h2>${chk('1 Stift pro Kind')}${chk('1 Stift pro Mitarbeitendem, zum Abzeichnen')}${chk('2 dicke Stifte fürs Fortschrittsposter')}</div>
       <div><h2>Sonstiges</h2>${sonst.map(chk).join('')}</div>
       <div><h2>Optional</h2>${chk('Klemmbretter für die Mitarbeitenden')}${chk('Briefumschlag für die Rollenzettel, zum Mischen und Ziehen')}</div>
@@ -368,27 +371,21 @@
   }
 
   window.renderGame = function (game, opts = {}) {
-    // Erst alle Seiten ohne Verweise bauen, um die Seitennummern zu kennen
-    const build = (refs, total) => {
-      const list = [];
-      list.push(...coverPage(game, refs, opts));
-      list.push(materialPage(game, refs, total));
-      list.push(rulesPage(game));
-      list.push(...kidsPages(game));
-      list.push(...staffPages(game, refs));
-      list.push(...solutionPages(game));
-      list.push(...posterPages(game));
-      list.push(...rolePages(game));
-      list.push(...icePages(game));
-      list.push(...cardPages(game));
-      list.push(...sportPages(game));
-      list.push(...puzzlePages(game));
-      return list;
-    };
-    let pages = build({ material: 2, rules: 3, kids: 4, staff: 6, solutions: 7 }, 0);
-    const first = (k) => pages.findIndex((p) => p.kind === k) + 1;
-    const refs = { material: first('material'), rules: first('rules'), kids: first('kids'), staff: first('staff'), solutions: first('solutions') || first('staff') };
-    pages = build(refs, pages.length);
-    return pages;
+    // Seitenzahlen werden erst nach dem automatischen Umbruch eingesetzt
+    const refs = { material: '{{ref:material}}', rules: '{{ref:rules}}', kids: '{{ref:kids}}', kids2: '{{ref:kids2}}', staff: '{{ref:staff}}', solutions: '{{ref:solutions}}' };
+    const list = [];
+    list.push(...coverPage(game, refs, opts));
+    list.push(materialPage(game, refs, '{{ref:total}}'));
+    list.push(rulesPage(game));
+    list.push(...kidsPages(game));
+    list.push(...staffPages(game, refs));
+    list.push(...solutionPages(game));
+    list.push(...posterPages(game));
+    list.push(...rolePages(game));
+    list.push(...icePages(game));
+    list.push(...cardPages(game));
+    list.push(...sportPages(game));
+    list.push(...puzzlePages(game));
+    return list;
   };
 })();

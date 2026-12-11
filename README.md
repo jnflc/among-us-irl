@@ -42,7 +42,9 @@ Seiten, deren Inhalt nicht auf A4 passt, werden in der Vorschau rot markiert.
 
 ## Drucken
 
-Auf „Drucken / als PDF speichern“ klicken. Im Druckdialog: Papier A4, Ränder „Keine“, Skalierung 100 %, Hintergrundgrafiken an.
+„PDF herunterladen“ erzeugt die PDF direkt im Browser: ohne Kopf- und Fußzeilen, ohne Ränder, jede Seite genau A4. Das funktioniert auch auf dem Smartphone. Alternativ geht „Drucken“ über den Druckdialog des Browsers; dort Ränder „Keine“ wählen und Kopf- und Fußzeilen abschalten.
+
+Textseiten, die nicht auf eine Seite passen, werden automatisch auf eine Folgeseite umbrochen. Seitenangaben in den Texten passen sich an.
 
 ## Lokal starten
 
@@ -50,4 +52,4 @@ Die App ist eine einzige statische Seite ohne Build-Schritt. Lokal reicht ein kl
 
 ## Lizenz
 
-MIT, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code dieses Repositorys. Sie gilt nicht für die Marke „Among Us“ und nicht für Logo und Gestaltungsrichtlinien des CVJM.
+MIT, siehe [LICENSE](LICENSE). Mitgeliefert werden html2canvas und jsPDF (beide MIT, Lizenzen in `js/vendor/`). Die Lizenz gilt für den Code dieses Repositorys. Sie gilt nicht für die Marke „Among Us“ und nicht für Logo und Gestaltungsrichtlinien des CVJM.
