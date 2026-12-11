@@ -46,6 +46,10 @@ textarea { resize: vertical; }
   .layout, .preview { display: block; padding: 0; margin: 0; }
   .pages { zoom: 1 !important; display: block; gap: 0; }
   .page-wrap .page { box-shadow: none; outline: none; }
-  .page { break-after: page; page-break-after: always; }
+  html, body { margin: 0 !important; padding: 0 !important; height: auto !important; }
+  .page-wrap { break-after: page; page-break-after: always; break-inside: avoid; }
+  .page-wrap:last-child { break-after: auto; page-break-after: auto; }
+  /* knapp unter 297 mm, damit Rundungen keine leere Folgeseite erzeugen */
+  .page { height: 296.5mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

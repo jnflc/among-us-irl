@@ -152,10 +152,12 @@
   let timer = null;
   function changed(redrawForm, noFormRedraw) {
     save();
+    splitCover = false;
     if (redrawForm) { drawRooms(); drawStaff(); }
     clearTimeout(timer); timer = setTimeout(render, noFormRedraw ? 300 : 50);
   }
 
+  let splitCover = false;
   function render() {
     const warnings = [];
     let game;
@@ -168,9 +170,10 @@
     game.cfg.logo = logo;
     warnings.push(...game.warnings);
     drawStations(game);
-    const pages = window.renderGame(game);
+    const pages = window.renderGame(game, { splitCover });
     $('pages').innerHTML = pages.map((p, i) => `<div class="page-wrap"><div class="page-no">Seite ${i + 1}</div>${p.html}</div>`).join('');
     $('page-count').textContent = `${pages.length} Seiten A4`;
+    document.title = `${cfg.title || 'Spielmaterial'} – Druckvorlagen`;
     // Überlauf prüfen, sobald Schrift und Bilder geladen sind
     const check = () => {
       const over = [];
@@ -180,6 +183,7 @@
         pg.classList.toggle('overflow', bad);
         if (bad) over.push(i + 1);
       });
+      if (!splitCover && over.includes(1)) { splitCover = true; render(); return; }
       const all = warnings.slice();
       if (over.length) all.push(`Auf Seite ${over.join(', ')} passt der Inhalt nicht auf A4 (rot markiert). Weniger Aufgaben pro Karte, weniger Varianten oder weniger Mitarbeitende pro Seite helfen.`);
       $('warnings').innerHTML = all.length ? '<ul>' + all.map((w) => `<li>${esc(w)}</li>`).join('') + '</ul>' : '';

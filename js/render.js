@@ -57,7 +57,7 @@
   }
 
   // ---------- Seite: Vorbereitung ----------
-  function coverPage(game, refs) {
+  function coverPage(game, refs, opts) {
     const { cfg } = game;
     const ex = new Set(game.stations.filter((s) => s.exercise).map((s) => s.exercise.key));
     const roomCols = cfg.rooms.map((room, ri) => {
@@ -91,7 +91,7 @@
       <div class="cells"><div class="box"><h3 class="red">Minute 0–${t1}</h3>Begrüßung, Regeln vorlesen (Seite ${refs.rules}), Proberunde</div><div class="box"><h3 class="red">Minute ${t1}–${t2}</h3>${cfg.rounds} Runden à ${cfg.roundMinutes} Minuten</div><div class="box"><h3 class="red">Minute ${t2}–${total}</h3>Auflösung: Wer hat wen verdächtigt?</div></div>`;
     const staffAndRound = `<div class="cols"><div><h2>Mitarbeitende</h2><ul>${staffRows}</ul><p class="small">Jede Person bekommt ihre Mitarbeiterkarte (ab Seite ${refs.staff}).</p></div>
       <div><h2>Neue Runde</h2><ul><li>Rollenzettel einsammeln und neu ziehen lassen</li><li>Aufgabenkarten der nächsten Runde austeilen</li><li>Rätselstationen: oberstes Blatt jedes Stapels weg</li><li>Geist-Schilder einsammeln</li><li>Poster: nächste Zeile, Ziel-Feld einkreisen</li></ul></div></div>`;
-    if (cfg.rooms.length > 2 || cfg.staff.length > 3) {
+    if (opts.splitCover || cfg.rooms.length > 2 || cfg.staff.length > 3) {
       return [page('cover', head + prep, { grid: true }), page('cover', `<h1>Ablauf und Mitarbeitende</h1>${flow}${staffAndRound}`)];
     }
     return [page('cover', head + prep + flow + staffAndRound, { grid: true })];
@@ -367,11 +367,11 @@
     return pages;
   }
 
-  window.renderGame = function (game) {
+  window.renderGame = function (game, opts = {}) {
     // Erst alle Seiten ohne Verweise bauen, um die Seitennummern zu kennen
     const build = (refs, total) => {
       const list = [];
-      list.push(...coverPage(game, refs));
+      list.push(...coverPage(game, refs, opts));
       list.push(materialPage(game, refs, total));
       list.push(rulesPage(game));
       list.push(...kidsPages(game));
