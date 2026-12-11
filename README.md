@@ -44,10 +44,10 @@ Seiten, deren Inhalt nicht auf A4 passt, werden in der Vorschau rot markiert.
 
 Auf „Drucken / als PDF speichern“ klicken. Im Druckdialog: Papier A4, Ränder „Keine“, Skalierung 100 %, Hintergrundgrafiken an.
 
-## GitHub Pages einschalten
+## Lokal starten
 
-1. Im Repository auf **Settings → Pages** gehen.
-2. Bei **Source** „Deploy from a branch“ wählen, Branch **main**, Ordner **/ (root)**, speichern.
-3. Nach etwa einer Minute ist die Seite unter `https://<benutzername>.github.io/among-us-irl/` erreichbar.
+Die App ist eine einzige statische Seite ohne Build-Schritt. Lokal reicht ein kleiner Webserver, zum Beispiel `python3 -m http.server`, dann `http://localhost:8000` öffnen.
 
-Die App ist eine einzige statische Seite ohne Build-Schritt. Lokal reicht es, `index.html` über einen kleinen Webserver zu öffnen, zum Beispiel mit `python3 -m http.server`.
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). Die Lizenz gilt für den Code dieses Repositorys. Sie gilt nicht für die Marke „Among Us“ und nicht für Logo und Gestaltungsrichtlinien des CVJM.
