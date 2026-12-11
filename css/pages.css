@@ -11,6 +11,13 @@
 .page * { box-sizing: border-box; }
 .page-in { position: absolute; inset: 12mm 16mm 12mm 16mm; display: flex; flex-direction: column; gap: 4.5mm; }
 .page-in.tight { inset: 10mm; gap: 2mm; }
+/* Seite 1: etwas enger gesetzt, damit alles auf eine Seite passt */
+.page-in.compact { inset: 9mm 16mm 9mm 16mm; gap: 2.8mm; }
+.page-in.compact li { margin-bottom: 0.3mm; }
+.page-in.compact .box { padding: 2.5mm 4mm; }
+.page-in.compact .cols { gap: 2mm 7mm; }
+.page-in.compact .kt th, .page-in.compact .kt td { padding: 0.5mm 2mm; }
+.page-in.compact h3 { margin-bottom: 0.5mm; }
 .page-in.halves { inset: 0; gap: 0; }
 .tri-grid { position: absolute; top: 0; right: 0; z-index: 0; }
 .page-in { z-index: 1; }

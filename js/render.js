@@ -51,7 +51,7 @@
     return [
       'Setz dich sofort hin, wo du eingefroren wurdest, und sei still.',
       cfg.frozenTask ? 'Während du wartest, löst du still das <strong>Eis-Rätsel</strong> unten auf deiner Karte.' : 'Warte still, bis dich jemand findet.',
-      `Hat dich jemand gefunden, bist du ab der Sitzung <strong>dauerhaft raus</strong>: Du bekommst ein <strong>Geist-Schild</strong> und steckst es mit der Wäscheklammer vorne an deine Kleidung. Als Geist machst du still weiter Aufgaben, redest aber nicht und stimmst nicht ab.${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
+      `Hat dich jemand gefunden, wirst du nach der Sitzung ein <strong>Geist</strong>: Du bekommst ein Geist-Schild und steckst es mit der Wäscheklammer vorne an deine Kleidung. Als Geist <strong>spielst du weiter</strong>: Du machst still Aufgaben und malst Felder aus. Nur reden und abstimmen darfst du nicht mehr.${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
     ];
   }
 
@@ -97,7 +97,7 @@
       <div class="cells"><div class="box"><h3 class="red">Minute 0–${t1}</h3>Begrüßung, Regeln vorlesen (Seite ${refs.rules}), Proberunde</div><div class="box"><h3 class="red">Minute ${t1}–${t2}</h3>${cfg.rounds} Runden à ${cfg.roundMinutes} Minuten</div><div class="box"><h3 class="red">Minute ${t2}–${total}</h3>Auflösung: Wer hat wen verdächtigt?</div></div>`;
     const staffAndRound = `<div class="cols"><div><h2>Mitarbeitende</h2><ul>${staffRows}</ul><p class="small">Jede Person bekommt ihre Mitarbeiterkarte (ab Seite ${refs.staff}).</p></div>
       <div><h2>Neue Runde</h2><ul><li>Rollenzettel einsammeln und neu ziehen lassen</li><li>Aufgabenkarten der nächsten Runde austeilen</li><li>Rätselstationen: oberstes Blatt jedes Stapels weg</li><li>Geist-Schilder einsammeln</li><li>Poster: nächste Zeile, Ziel-Feld einkreisen</li></ul></div></div>`;
-    return [page('cover', head + prep + flow + staffAndRound, { grid: true })];
+    return [page('cover', head + prep + flow + staffAndRound, { grid: true, inCls: 'compact' })];
   }
 
   // ---------- Seite: Material ----------
@@ -130,8 +130,8 @@
       `<strong>Saboteure:</strong> Tut so, als würdet ihr Aufgaben machen. Friert Crew-Mitglieder ein: auf die Schulter tippen und „eingefroren“ flüstern, aber nur, wenn es sonst niemand sieht. Jeder Saboteur höchstens ${cfg.freezes}-mal pro Runde. Saboteure malen nie auf dem Poster.`,
       `<strong>Eingefroren?</strong> ${frozenSteps(cfg).join(' ')}`,
       '<strong>Notfall:</strong> Wer ein eingefrorenes Kind findet oder einen Verdacht hat, ruft einem Mitarbeitenden „Notfall!“ zu. Alle kommen in den Stuhlkreis.',
-      `<strong>Sitzung:</strong> ${cfg.discussionMinutes} Minuten reden. Dann zeigen alle auf drei gleichzeitig auf einen Verdächtigen (Daumen hoch = niemand). Wer die meisten Stimmen hat, ist raus, zeigt seinen Zettel und bekommt ein Geist-Schild.`,
-      '<strong>Geister</strong> (mit Geist-Schild vorne an der Kleidung) sind dauerhaft raus: Sie reden nicht und stimmen nicht ab. Crew-Geister machen still weiter Aufgaben und malen Felder aus. Saboteur-Geister frieren niemanden mehr ein.',
+      `<strong>Sitzung:</strong> ${cfg.discussionMinutes} Minuten reden. Dann zeigen alle auf drei gleichzeitig auf einen Verdächtigen (Daumen hoch = niemand). Wer die meisten Stimmen hat, wird Geist, zeigt seinen Zettel und bekommt ein Geist-Schild.`,
+      '<strong>Geister</strong> (mit Geist-Schild vorne an der Kleidung) spielen weiter mit: Crew-Geister machen still Aufgaben und malen Felder aus, ihre Felder zählen ganz normal. Geister reden nur nicht mehr und stimmen nicht ab. Saboteur-Geister frieren niemanden mehr ein.',
       '<strong>Die Crew gewinnt</strong>, wenn das eingekreiste Ziel-Feld erreicht ist oder alle Saboteure enttarnt sind. <strong>Die Saboteure gewinnen</strong>, wenn nur noch so viele aktive Crew-Mitglieder übrig sind wie Saboteure.',
       ...allRules(cfg)
     ];
@@ -181,7 +181,7 @@
         ${step(2, 'Alle kommen in den Stuhlkreis.', true)}
         ${step(3, `${cfg.discussionMinutes} Minuten reden: Wer war wo? Wer hat sich komisch verhalten?`, true)}
         ${step(4, 'Auf „drei“ zeigen alle gleichzeitig auf eine verdächtige Person. Daumen hoch heißt: niemand.', true)}
-        ${step(5, 'Wer die meisten Stimmen hat, ist raus, zeigt seinen Rollenzettel und bekommt ein Geist-Schild.', true)}
+        ${step(5, 'Wer die meisten Stimmen hat, wird Geist, zeigt seinen Rollenzettel und bekommt ein Geist-Schild.', true)}
       </div>
       <h2>Wer gewinnt?</h2>
       <div class="cols"><div class="box"><h3>Die Crew …</h3><p>… wenn das eingekreiste Ziel-Feld auf dem Poster erreicht ist <strong>oder</strong> alle Saboteure enttarnt sind.</p></div><div class="box"><h3>Die Saboteure …</h3><p>… wenn nur noch so viele Crew-Kinder mitspielen dürfen, wie es Saboteure gibt.</p></div></div>
@@ -208,7 +208,7 @@
       const during = [];
       if (sport.length) during.push(`Bei ${sport.map((x) => x.id).join(', ')} zuschauen, dann Kürzel auf die Karte`);
       if (puz.length) during.push(`Codes von ${puz.map((x) => x.id).join(', ')} prüfen: Runde, Station und Variante auf der Karte, dann Lösungsblatt (ab Seite ${refs.solutions})`, 'Richtig: Kürzel ins Feld. Falsch: zurück zum Rätsel');
-      if (s.leader) during.push('Ausmalen nur mit Kürzel', 'Wer ein Geist-Schild trägt, stimmt nicht mehr ab', 'Rollen nie verraten');
+      if (s.leader) during.push('Ausmalen nur mit Kürzel', 'Geister machen weiter Aufgaben, stimmen aber nicht mehr ab', 'Rollen nie verraten');
       if (!st.length) during.push(`Runden starten und nach ${cfg.roundMinutes} Minuten beenden`, 'Wo es sich staut, beim Prüfen helfen', 'Mitschreiben, wer wen verdächtigt hat');
       rooms.forEach((rn) => { const room = cfg.rooms.find((r) => r.name === rn); lines(room.rules).forEach((l) => during.push('Achten auf: ' + l)); });
       sec.push(['Während der Runde', during]);
@@ -297,7 +297,7 @@
   // ---------- Geist-Schilder ----------
   function icePages(game) {
     const slips = [];
-    for (let k = 1; k <= game.kids; k++) slips.push('<div class="frozen-slip"><div class="frozen-title">GEIST</div><div class="frozen-text">Ich bin raus.</div><div>Ich rede nicht und stimme nicht ab.</div></div>');
+    for (let k = 1; k <= game.kids; k++) slips.push('<div class="frozen-slip"><div class="frozen-title">GEIST</div><div class="frozen-text">Ich spiele still weiter.</div><div>Aufgaben mache ich weiter.<br>Reden und abstimmen nicht.</div></div>');
     const pages = [];
     for (let i = 0; i < slips.length; i += 6) pages.push(page('iceblocks', `<div class="cut-note">Geist-Schilder · mit Wäscheklammer vorne an die Kleidung stecken · für alle Runden · ausschneiden</div><div class="cutgrid frozen">${slips.slice(i, i + 6).join('')}</div>`, { inCls: 'tight' }));
     return pages;
