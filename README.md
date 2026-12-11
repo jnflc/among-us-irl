@@ -22,6 +22,7 @@ Ein Verräter-Spiel mit Bewegung für Kinder- und Jugendgruppen: Die Crew erledi
 - Mitarbeitende: Namen, wer die Spielleitung ist, welche Station wer betreut
 - Aufgaben pro Karte, Varianten pro Rätsel, Anzahl Saboteure, Ziel-Felder, Einfrieren pro Runde
 - Eingefrorene warten still an ihrer Stelle und lösen dabei das Eis-Rätsel auf ihrer Karte (abschaltbar). Wer gefunden oder rausgewählt wurde, wird Geist und trägt ein gut sichtbares Geist-Schild: Geister spielen weiter und machen still Aufgaben, nur reden und abstimmen dürfen sie nicht mehr. Ein richtiges Eis-Rätsel bringt nach dem Finden ein Bonusfeld.
+- Geister: ob Crew-Geister weiter Aufgaben machen und ob Saboteur-Geister Stationen blockieren dürfen (wie oft pro Runde, wie viele Minuten)
 - Welche Übung oder welche Rätselart an jeder Station liegt
 - Zufallszahl für neue Rätsel
 - Logo (wird nur im Browser gespeichert)

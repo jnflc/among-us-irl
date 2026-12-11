@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=7">
-<link rel="stylesheet" href="css/pages.css?v=7">
+<link rel="stylesheet" href="css/app.css?v=8">
+<link rel="stylesheet" href="css/pages.css?v=8">
 </head>
 <body>
 <header class="bar">
@@ -38,6 +38,10 @@
         <label>Einfrieren pro Saboteur und Runde <input id="f-freezes" type="number" min="1" max="10"></label>
         <label>Minuten Diskussion in der Sitzung <input id="f-discussionMinutes" type="number" min="1" max="10"></label>
         <label class="check"><input id="f-frozenTask" type="checkbox"> Eis-Rätsel für Eingefrorene (Bonusfeld nach dem Finden)</label>
+        <label class="check"><input id="f-ghostTasks" type="checkbox"> Crew-Geister machen weiter Aufgaben</label>
+        <label class="check"><input id="f-ghostSabotage" type="checkbox"> Saboteur-Geister dürfen Stationen blockieren</label>
+        <label>Blockaden pro Saboteur-Geist und Runde <input id="f-sabotagePerRound" type="number" min="1" max="5"></label>
+        <label>Minuten pro Blockade <input id="f-sabotageMinutes" type="number" min="1" max="5"></label>
         <label>Zufallszahl für die Rätsel <span class="row"><input id="f-seed" type="number" min="1"><button type="button" id="btn-seed">Neu würfeln</button></span></label>
       </div>
     </details>
@@ -82,9 +86,9 @@
     <div id="pages" class="pages"></div>
   </section>
 </main>
-<script src="js/words.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
-<script src="js/render.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/words.js?v=8"></script>
+<script src="js/game.js?v=8"></script>
+<script src="js/render.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

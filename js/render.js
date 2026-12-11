@@ -51,8 +51,17 @@
     return [
       'Setz dich sofort hin, wo du eingefroren wurdest, und sei still.',
       cfg.frozenTask ? 'Während du wartest, löst du still das <strong>Eis-Rätsel</strong> unten auf deiner Karte.' : 'Warte still, bis dich jemand findet.',
-      `Hat dich jemand gefunden, wirst du nach der Sitzung ein <strong>Geist</strong>: Du bekommst ein Geist-Schild und steckst es mit der Wäscheklammer vorne an deine Kleidung. Als Geist <strong>spielst du weiter</strong>: Du machst still Aufgaben und malst Felder aus. Nur reden und abstimmen darfst du nicht mehr.${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
+      `Hat dich jemand gefunden, wirst du nach der Sitzung ein <strong>Geist</strong>: Du bekommst ein Geist-Schild und steckst es mit der Wäscheklammer vorne an deine Kleidung. ${ghostCrewText(cfg)}${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
     ];
+  }
+
+  const minWord = (m) => (+m === 1 ? 'eine Minute' : `${m} Minuten`);
+  const timesWord = (n) => (+n === 1 ? 'einmal' : `${n}-mal`);
+  function ghostCrewText(cfg) {
+    return cfg.ghostTasks ? 'Als Geist <strong>spielst du weiter</strong>: Du machst still Aufgaben und malst Felder aus. Nur reden und abstimmen darfst du nicht mehr.' : 'Als Geist schaust du still zu. Reden und abstimmen darfst du nicht mehr.';
+  }
+  function sabotageText(cfg) {
+    return `Saboteur-Geister dürfen ${timesWord(cfg.sabotagePerRound)} pro Runde eine Station <strong>blockieren</strong>: still direkt davorstellen. Solange, höchstens ${minWord(cfg.sabotageMinutes)}, kann dort niemand die Aufgabe machen.`;
   }
 
   function allRules(cfg) {
@@ -131,7 +140,7 @@
       `<strong>Eingefroren?</strong> ${frozenSteps(cfg).join(' ')}`,
       '<strong>Notfall:</strong> Wer ein eingefrorenes Kind findet oder einen Verdacht hat, ruft einem Mitarbeitenden „Notfall!“ zu. Alle kommen in den Stuhlkreis.',
       `<strong>Sitzung:</strong> ${cfg.discussionMinutes} Minuten reden. Dann zeigen alle auf drei gleichzeitig auf einen Verdächtigen (Daumen hoch = niemand). Wer die meisten Stimmen hat, wird Geist, zeigt seinen Zettel und bekommt ein Geist-Schild.`,
-      '<strong>Geister</strong> (mit Geist-Schild vorne an der Kleidung) spielen weiter mit: Crew-Geister machen still Aufgaben und malen Felder aus, ihre Felder zählen ganz normal. Geister reden nur nicht mehr und stimmen nicht ab. Saboteur-Geister frieren niemanden mehr ein.',
+      `<strong>Geister</strong> (mit Geist-Schild vorne an der Kleidung) reden nicht mehr und stimmen nicht ab. ${cfg.ghostTasks ? 'Crew-Geister spielen weiter: Sie machen still Aufgaben und malen Felder aus, ihre Felder zählen ganz normal.' : 'Crew-Geister schauen still zu.'} Saboteur-Geister frieren niemanden mehr ein.${cfg.ghostSabotage ? ' ' + sabotageText(cfg) : ''}`,
       '<strong>Die Crew gewinnt</strong>, wenn das eingekreiste Ziel-Feld erreicht ist oder alle Saboteure enttarnt sind. <strong>Die Saboteure gewinnen</strong>, wenn nur noch so viele aktive Crew-Mitglieder übrig sind wie Saboteure.',
       ...allRules(cfg)
     ];
@@ -157,7 +166,7 @@
       <h2>Deine Rolle</h2>
       <div class="cols">
         <div class="box"><div class="role-label">Crew</div><ul><li>Erledige die Aufgaben auf deiner Karte.</li><li>Male nach jeder Aufgabe ein Feld auf dem Poster aus.</li><li>Finde die Saboteure!</li></ul></div>
-        <div class="box"><div class="role-label red-bg">Saboteur</div><ul><li>Tu so, als würdest du Aufgaben machen.</li><li>Friere heimlich Crew-Kinder ein, höchstens ${cfg.freezes} pro Runde.</li><li>Male nie ein Feld aus und lass dich nicht erwischen!</li></ul></div>
+        <div class="box"><div class="role-label red-bg">Saboteur</div><ul><li>Tu so, als würdest du Aufgaben machen.</li><li>Friere heimlich Crew-Kinder ein, höchstens ${cfg.freezes} pro Runde.</li><li>Male nie ein Feld aus und lass dich nicht erwischen!</li>${cfg.ghostSabotage ? `<li>Als Geist darfst du ${timesWord(cfg.sabotagePerRound)} pro Runde eine Station blockieren.</li>` : ''}</ul></div>
       </div>
       <h2>Schritt für Schritt</h2>
       <div class="steps">
@@ -175,6 +184,7 @@
       <h1>Die Regeln</h1>
       <h2>Du wirst eingefroren?</h2>
       <div class="steps">${frozenSteps(cfg).map((t, i) => step(i + 1, t)).join('')}</div>
+      ${cfg.ghostSabotage ? `<div class="box"><h3>Saboteure als Geist</h3><p>${sabotageText(cfg)}</p></div>` : ''}
       <h2>Notfall!</h2>
       <div class="steps">
         ${step(1, 'Du findest ein eingefrorenes Kind oder hast einen Verdacht? Ruf einem Mitarbeitenden „Notfall!“ zu.', true)}
@@ -208,7 +218,8 @@
       const during = [];
       if (sport.length) during.push(`Bei ${sport.map((x) => x.id).join(', ')} zuschauen, dann Kürzel auf die Karte`);
       if (puz.length) during.push(`Codes von ${puz.map((x) => x.id).join(', ')} prüfen: Runde, Station und Variante auf der Karte, dann Lösungsblatt (ab Seite ${refs.solutions})`, 'Richtig: Kürzel ins Feld. Falsch: zurück zum Rätsel');
-      if (s.leader) during.push('Ausmalen nur mit Kürzel', 'Geister machen weiter Aufgaben, stimmen aber nicht mehr ab', 'Rollen nie verraten');
+      if (cfg.ghostSabotage && st.length) during.push(`Steht ein Saboteur-Geist still vor deiner Station, ist sie blockiert: höchstens ${minWord(cfg.sabotageMinutes)}, dann geht es weiter`);
+      if (s.leader) during.push('Ausmalen nur mit Kürzel', cfg.ghostTasks ? 'Geister machen weiter Aufgaben, stimmen aber nicht mehr ab' : 'Geister schauen zu und stimmen nicht mehr ab', 'Rollen nie verraten');
       if (!st.length) during.push(`Runden starten und nach ${cfg.roundMinutes} Minuten beenden`, 'Wo es sich staut, beim Prüfen helfen', 'Mitschreiben, wer wen verdächtigt hat');
       rooms.forEach((rn) => { const room = cfg.rooms.find((r) => r.name === rn); lines(room.rules).forEach((l) => during.push('Achten auf: ' + l)); });
       sec.push(['Während der Runde', during]);
@@ -297,7 +308,7 @@
   // ---------- Geist-Schilder ----------
   function icePages(game) {
     const slips = [];
-    for (let k = 1; k <= game.kids; k++) slips.push('<div class="frozen-slip"><div class="frozen-title">GEIST</div><div class="frozen-text">Ich spiele still weiter.</div><div>Aufgaben mache ich weiter.<br>Reden und abstimmen nicht.</div></div>');
+    for (let k = 1; k <= game.kids; k++) slips.push(`<div class="frozen-slip"><div class="frozen-title">GEIST</div><div class="frozen-text">${game.cfg.ghostTasks ? 'Ich spiele still weiter.' : 'Ich schaue still zu.'}</div><div>${game.cfg.ghostTasks ? 'Aufgaben mache ich weiter.<br>' : ''}Reden und abstimmen nicht.</div></div>`);
     const pages = [];
     for (let i = 0; i < slips.length; i += 6) pages.push(page('iceblocks', `<div class="cut-note">Geist-Schilder · mit Wäscheklammer vorne an die Kleidung stecken · für alle Runden · ausschneiden</div><div class="cutgrid frozen">${slips.slice(i, i + 6).join('')}</div>`, { inCls: 'tight' }));
     return pages;

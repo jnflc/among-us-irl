@@ -7,7 +7,7 @@
     title: 'Among Us IRL',
     kids: 11, rounds: 3, roundMinutes: 15, introMinutes: 10, outroMinutes: 5,
     tasksPerCard: 4, variants: 4, saboteurs: 'auto', goalPerCrew: 3, freezes: 3, discussionMinutes: 2,
-    frozenTask: true, seed: 42,
+    frozenTask: true, ghostTasks: true, ghostSabotage: true, sabotagePerRound: 1, sabotageMinutes: 1, seed: 42,
     rooms: [
       { name: 'Gemeinderaum', alias: 'Maschinenraum', code: 'M', type: 'sport', stations: 5, rules: '' },
       { name: 'Kirche', alias: 'Brücke', code: 'B', type: 'raetsel', stations: 5, rules: 'In der Kirche darfst du dich frei bewegen, aber nichts anfassen außer den Rätselblättern.' }
@@ -28,8 +28,8 @@
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const NUMS = ['kids', 'rounds', 'roundMinutes', 'introMinutes', 'outroMinutes', 'tasksPerCard', 'variants', 'goalPerCrew', 'freezes', 'discussionMinutes', 'seed'];
-  const LIMITS = { kids: [3, 60], rounds: [1, 8], roundMinutes: [3, 60], introMinutes: [0, 60], outroMinutes: [0, 60], tasksPerCard: [1, 10], variants: [1, 4], goalPerCrew: [1, 10], freezes: [1, 10], discussionMinutes: [1, 10], seed: [1, 999999] };
+  const NUMS = ['kids', 'rounds', 'roundMinutes', 'introMinutes', 'outroMinutes', 'tasksPerCard', 'variants', 'goalPerCrew', 'freezes', 'discussionMinutes', 'sabotagePerRound', 'sabotageMinutes', 'seed'];
+  const LIMITS = { kids: [3, 60], rounds: [1, 8], roundMinutes: [3, 60], introMinutes: [0, 60], outroMinutes: [0, 60], tasksPerCard: [1, 10], variants: [1, 4], goalPerCrew: [1, 10], freezes: [1, 10], discussionMinutes: [1, 10], sabotagePerRound: [1, 5], sabotageMinutes: [1, 5], seed: [1, 999999] };
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* ignorieren */ } }
 
@@ -38,6 +38,8 @@
     NUMS.forEach((k) => { $('f-' + k).value = cfg[k]; });
     $('f-saboteurs').value = String(cfg.saboteurs);
     $('f-frozenTask').checked = !!cfg.frozenTask;
+    $('f-ghostTasks').checked = !!cfg.ghostTasks;
+    $('f-ghostSabotage').checked = !!cfg.ghostSabotage;
     $('f-extraRules').value = cfg.extraRules || '';
   }
 
@@ -49,6 +51,8 @@
     }));
     $('f-saboteurs').addEventListener('change', (e) => { cfg.saboteurs = e.target.value === 'auto' ? 'auto' : +e.target.value; changed(); });
     $('f-frozenTask').addEventListener('change', (e) => { cfg.frozenTask = e.target.checked; changed(); });
+    $('f-ghostTasks').addEventListener('change', (e) => { cfg.ghostTasks = e.target.checked; changed(); });
+    $('f-ghostSabotage').addEventListener('change', (e) => { cfg.ghostSabotage = e.target.checked; changed(); });
     $('f-extraRules').addEventListener('input', (e) => { cfg.extraRules = e.target.value; changed(); });
     $('btn-seed').addEventListener('click', () => { cfg.seed = Math.floor(Math.random() * 999998) + 1; $('f-seed').value = cfg.seed; changed(); });
   }
