@@ -1,0 +1,53 @@
+# Among Us IRL – Spielmaterial-Generator
+
+Ein Verräter-Spiel mit Bewegung für Kinder- und Jugendgruppen: Die Crew erledigt Aufgaben in mehreren Räumen, heimliche Saboteure frieren Crew-Mitglieder ein. Diese Seite erzeugt das komplette Druckmaterial (A4, Schwarz-Weiß-tauglich) aus einer Konfiguration.
+
+> **Hinweis:** Dies ist ein privates, nicht-kommerzielles Fanprojekt für Gruppenstunden. Es besteht **keine Verbindung zu Innersloth LLC** oder anderen Rechteinhabern von „Among Us“, und es wird von ihnen weder unterstützt noch geprüft. „Among Us“ ist eine Marke von Innersloth LLC. Der Name des Spiels lässt sich in der App frei ändern.
+
+## Was die App erzeugt
+
+- Vorbereitung für die Spielleitung, mit Zeitplan und Tabelle „Je nach Kinderzahl“
+- Materialliste zum Abhaken
+- Regeln zum Vorlesen und eine zweiseitige Spielanleitung für die Kinder
+- Mitarbeiterkarten: jede Person sieht ihre Stationen und Aufgaben
+- Lösungsblätter pro Mitarbeiter, nur für die eigenen Rätselstationen
+- Fortschrittsposter, Rollenzettel, Aufgabenkarten für jede Runde
+- Schilder für Bewegungsstationen (mit „Wendepunkt“-Schild, wenn nötig)
+- Rätselblätter für jede Rätselstation und jede Runde, jeweils mit bis zu 4 Varianten
+
+## Einstellbar
+
+- Name des Spiels, Anzahl Kinder, Runden, Minuten pro Runde
+- Räume: Name, Name im Spiel, Kürzel, Art (Bewegung oder Rätsel), Anzahl Stationen, eigene Regeln
+- Mitarbeitende: Namen, wer die Spielleitung ist, welche Station wer betreut
+- Aufgaben pro Karte, Varianten pro Rätsel, Anzahl Saboteure, Ziel-Felder, Einfrieren pro Runde
+- Eis-Rätsel für Eingefrorene (an/aus): Wer eingefroren ist, löst still ein kleines Rätsel auf der eigenen Karte und darf danach ein Bonusfeld ausmalen
+- Welche Übung oder welche Rätselart an jeder Station liegt
+- Zufallszahl für neue Rätsel
+- Logo (wird nur im Browser gespeichert)
+
+Die Konfiguration wird automatisch im Browser gespeichert und lässt sich als Datei exportieren und importieren.
+
+## Regeln für die Rätsel
+
+- Alle Lösungswörter sind deutsch, ohne Umlaute und ohne Wörter, die im Englischen genauso geschrieben werden.
+- Jede Lösung kommt im ganzen Spiel nur einmal vor. Jede Runde hat neue Rätsel, jede Karte eigene Varianten.
+- Rätselarten: Zahlencode (jede Zahl in einem eigenen Kästchen), Buchstabensalat, Pfeil-Gitter, Rechenkette, Spiegelschrift.
+
+## Gestaltung
+
+Das Layout orientiert sich an den Gestaltungsrichtlinien des CVJM (Version 4.3): Source Sans, CVJM-Rot und CVJM-Grau, Dreiecksraster in der Ecke gegenüber dem Logo, Fließtext 11 pt / 14 pt, Überschriften fett 16 pt / 20 pt, Seitentitel Light 20 pt / 25 pt. Das Logo ist nicht enthalten. Es kann in der App hochgeladen werden. Wer es dauerhaft im eigenen Fork haben möchte, legt es als `logo.svg` neben die `index.html`.
+
+Seiten, deren Inhalt nicht auf A4 passt, werden in der Vorschau rot markiert.
+
+## Drucken
+
+Auf „Drucken / als PDF speichern“ klicken. Im Druckdialog: Papier A4, Ränder „Keine“, Skalierung 100 %, Hintergrundgrafiken an.
+
+## GitHub Pages einschalten
+
+1. Im Repository auf **Settings → Pages** gehen.
+2. Bei **Source** „Deploy from a branch“ wählen, Branch **main**, Ordner **/ (root)**, speichern.
+3. Nach etwa einer Minute ist die Seite unter `https://<benutzername>.github.io/among-us-irl/` erreichbar.
+
+Die App ist eine einzige statische Seite ohne Build-Schritt. Lokal reicht es, `index.html` über einen kleinen Webserver zu öffnen, zum Beispiel mit `python3 -m http.server`.

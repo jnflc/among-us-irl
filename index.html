@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Among Us IRL – Spielmaterial-Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-title">Among Us IRL <span>Spielmaterial-Generator</span></div>
+  <div class="bar-actions">
+    <button type="button" id="btn-print" class="primary">Drucken / als PDF speichern</button>
+  </div>
+</header>
+<main class="layout">
+  <aside class="panel" id="panel">
+    <div id="warnings" class="warnings" role="status" aria-live="polite"></div>
+
+    <details open>
+      <summary>Allgemein</summary>
+      <div class="fields">
+        <label>Name des Spiels <input id="f-title" type="text"></label>
+        <label>Anzahl Kinder <input id="f-kids" type="number" min="3" max="60"></label>
+        <label>Anzahl Runden <input id="f-rounds" type="number" min="1" max="8"></label>
+        <label>Minuten pro Runde <input id="f-roundMinutes" type="number" min="3" max="60"></label>
+        <label>Minuten für Begrüßung und Regeln <input id="f-introMinutes" type="number" min="0" max="60"></label>
+        <label>Minuten für die Auflösung <input id="f-outroMinutes" type="number" min="0" max="60"></label>
+        <label>Aufgaben pro Karte <input id="f-tasksPerCard" type="number" min="1" max="10"></label>
+        <label>Varianten pro Rätsel <input id="f-variants" type="number" min="1" max="4"></label>
+        <label>Saboteure <select id="f-saboteurs"><option value="auto">automatisch</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Ziel-Felder pro Crew-Kind <input id="f-goalPerCrew" type="number" min="1" max="10"></label>
+        <label>Einfrieren pro Saboteur und Runde <input id="f-freezes" type="number" min="1" max="10"></label>
+        <label>Minuten Diskussion in der Sitzung <input id="f-discussionMinutes" type="number" min="1" max="10"></label>
+        <label class="check"><input id="f-frozenTask" type="checkbox"> Eis-Rätsel für Eingefrorene</label>
+        <label>Zufallszahl für die Rätsel <span class="row"><input id="f-seed" type="number" min="1"><button type="button" id="btn-seed">Neu würfeln</button></span></label>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Räume</summary>
+      <div id="rooms"></div>
+      <button type="button" id="btn-add-room">Raum hinzufügen</button>
+      <label class="block">Regeln für alle Räume (eine pro Zeile)<textarea id="f-extraRules" rows="2"></textarea></label>
+    </details>
+
+    <details open>
+      <summary>Mitarbeitende</summary>
+      <div id="staff"></div>
+      <button type="button" id="btn-add-staff">Person hinzufügen</button>
+    </details>
+
+    <details open>
+      <summary>Stationen und Zuteilung</summary>
+      <p class="hint-text">„automatisch“ verteilt Bewegungsstationen an die Spielleitung und Rätselstationen reihum an die anderen.</p>
+      <div id="stations"></div>
+    </details>
+
+    <details>
+      <summary>Logo</summary>
+      <p class="hint-text">Das Logo wird nur in deinem Browser gespeichert, nicht im Repository. Es erscheint auf Seite 1, dem Poster und der Anleitung für Kinder.</p>
+      <input id="f-logo" type="file" accept="image/svg+xml,image/png,image/jpeg">
+      <button type="button" id="btn-logo-clear">Logo entfernen</button>
+    </details>
+
+    <details>
+      <summary>Konfiguration speichern</summary>
+      <div class="row wrap">
+        <button type="button" id="btn-export">Als Datei exportieren</button>
+        <label class="filebtn">Datei importieren <input id="f-import" type="file" accept="application/json"></label>
+        <button type="button" id="btn-reset">Auf Standard zurücksetzen</button>
+      </div>
+    </details>
+  </aside>
+  <section class="preview">
+    <div class="preview-bar"><span id="page-count"></span><label>Zoom <input id="f-zoom" type="range" min="0.3" max="1" step="0.05" value="0.5"></label></div>
+    <div id="pages" class="pages"></div>
+  </section>
+</main>
+<script src="js/words.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
