@@ -11,7 +11,7 @@ Ein Verräter-Spiel mit Bewegung für Kinder- und Jugendgruppen: Die Crew erledi
 - Regeln zum Vorlesen und eine zweiseitige Spielanleitung für die Kinder
 - Mitarbeiterkarten: jede Person sieht ihre Stationen und Aufgaben
 - Lösungsblätter pro Mitarbeiter, nur für die eigenen Rätselstationen
-- Fortschrittsposter, Rollenzettel, Eisblock-Zettel, Aufgabenkarten für jede Runde
+- Fortschrittsposter, Rollenzettel, Zettel „Eingefroren“, Aufgabenkarten für jede Runde
 - Schilder für Bewegungsstationen (mit „Wendepunkt“-Schild, wenn nötig)
 - Rätselblätter für jede Rätselstation und jede Runde, jeweils mit bis zu 4 Varianten
 
@@ -21,7 +21,7 @@ Ein Verräter-Spiel mit Bewegung für Kinder- und Jugendgruppen: Die Crew erledi
 - Räume: Name, Name im Spiel, Kürzel, Art (Bewegung oder Rätsel), Anzahl Stationen, eigene Regeln
 - Mitarbeitende: Namen, wer die Spielleitung ist, welche Station wer betreut
 - Aufgaben pro Karte, Varianten pro Rätsel, Anzahl Saboteure, Ziel-Felder, Einfrieren pro Runde
-- Eingefroren sein ohne langes Warten: Wer eingefroren wird, legt seinen Eisblock-Zettel an die Stelle, löst still das Eis-Rätsel auf der Karte (oder zählt eine einstellbare Zahl Sekunden) und spielt dann mit Wäscheklammer als Geist weiter. Gefundene Eisblock-Zettel lösen die Notfallsitzung aus.
+- Eingefrorene sind deutlich zu sehen: Sie sitzen mit dem Zettel „Eingefroren“ still an ihrer Stelle und lösen dabei das Eis-Rätsel auf ihrer Karte (abschaltbar). Erst wenn sie gefunden wurden und die Sitzung vorbei ist, spielen sie mit Wäscheklammer als Geist weiter, ein richtiges Eis-Rätsel bringt ein Bonusfeld.
 - Welche Übung oder welche Rätselart an jeder Station liegt
 - Zufallszahl für neue Rätsel
 - Logo (wird nur im Browser gespeichert)

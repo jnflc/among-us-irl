@@ -43,9 +43,9 @@
 
   function frozenSteps(cfg) {
     return [
-      'Leg deinen <strong>Eisblock-Zettel</strong> genau dort auf den Boden, wo du eingefroren wurdest.',
-      cfg.frozenTask ? 'Setz dich still daneben und löse das <strong>Eis-Rätsel</strong> unten auf deiner Karte.' : `Setz dich still daneben und zähle langsam bis ${cfg.freezeSeconds}.`,
-      'Fertig? Steck dir deine <strong>Wäscheklammer</strong> an den Ärmel. Jetzt bist du ein <strong>Geist</strong>: Du machst still weiter Aufgaben und malst Felder aus, redest aber nicht und stimmst nicht ab.'
+      'Setz dich sofort hin, wo du eingefroren wurdest. Halte deinen Zettel <strong>„Eingefroren“</strong> gut sichtbar vor dich und sei still.',
+      cfg.frozenTask ? 'Während du wartest, löst du still das <strong>Eis-Rätsel</strong> unten auf deiner Karte.' : 'Warte still, bis dich jemand findet.',
+      `Erst wenn dich jemand gefunden und „Notfall!“ gerufen hat, ist nach der Sitzung Schluss mit Eis: Steck dir deine <strong>Wäscheklammer</strong> an den Ärmel, jetzt bist du ein <strong>Geist</strong>.${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
     ];
   }
 
@@ -90,7 +90,7 @@
     const flow = `<h2>Ablauf</h2>
       <div class="cells"><div class="box"><h3 class="red">Minute 0–${t1}</h3>Begrüßung, Regeln vorlesen (Seite ${refs.rules}), Proberunde</div><div class="box"><h3 class="red">Minute ${t1}–${t2}</h3>${cfg.rounds} Runden à ${cfg.roundMinutes} Minuten</div><div class="box"><h3 class="red">Minute ${t2}–${total}</h3>Auflösung: Wer hat wen verdächtigt?</div></div>`;
     const staffAndRound = `<div class="cols"><div><h2>Mitarbeitende</h2><ul>${staffRows}</ul><p class="small">Jede Person bekommt ihre Mitarbeiterkarte (ab Seite ${refs.staff}).</p></div>
-      <div><h2>Neue Runde</h2><ul><li>Rollenzettel einsammeln und neu ziehen lassen</li><li>Aufgabenkarten der nächsten Runde austeilen</li><li>Rätselstationen: oberstes Blatt jedes Stapels weg</li><li>Eisblock-Zettel zurück, Wäscheklammern ab</li><li>Poster: nächste Zeile, Ziel-Feld einkreisen</li></ul></div></div>`;
+      <div><h2>Neue Runde</h2><ul><li>Rollenzettel einsammeln und neu ziehen lassen</li><li>Aufgabenkarten der nächsten Runde austeilen</li><li>Rätselstationen: oberstes Blatt jedes Stapels weg</li><li>Zettel „Eingefroren“ zurück, Wäscheklammern ab</li><li>Poster: nächste Zeile, Ziel-Feld einkreisen</li></ul></div></div>`;
     if (cfg.rooms.length > 2 || cfg.staff.length > 3) {
       return [page('cover', head + prep, { grid: true }), page('cover', `<h1>Ablauf und Mitarbeitende</h1>${flow}${staffAndRound}`)];
     }
@@ -126,9 +126,9 @@
       `<strong>Crew:</strong> Erledigt die ${Math.min(cfg.tasksPerCard, game.stations.length)} Aufgaben auf eurer Karte und lasst jede abzeichnen. Bei Bewegungsaufgaben sagt ihr vorher Bescheid und jemand schaut zu. Bei Rätseln zeigt ihr euren Code. Erst mit Kürzel malt ihr <strong>ein Feld</strong> auf dem Poster aus.`,
       `<strong>Saboteure:</strong> Tut so, als würdet ihr Aufgaben machen. Friert Crew-Mitglieder ein: auf die Schulter tippen und „eingefroren“ flüstern, aber nur, wenn es sonst niemand sieht. Jeder Saboteur höchstens ${cfg.freezes}-mal pro Runde. Saboteure malen nie auf dem Poster.`,
       `<strong>Eingefroren?</strong> ${frozenSteps(cfg).join(' ')}`,
-      '<strong>Notfall:</strong> Wer einen Eisblock-Zettel findet oder einen Verdacht hat, ruft einem Mitarbeitenden „Notfall!“ zu. Alle kommen in den Stuhlkreis.',
+      '<strong>Notfall:</strong> Wer ein eingefrorenes Kind findet oder einen Verdacht hat, ruft einem Mitarbeitenden „Notfall!“ zu. Alle kommen in den Stuhlkreis.',
       `<strong>Sitzung:</strong> ${cfg.discussionMinutes} Minuten reden. Dann zeigen alle auf drei gleichzeitig auf einen Verdächtigen (Daumen hoch = niemand). Wer die meisten Stimmen hat, ist raus und zeigt seinen Zettel.`,
-      '<strong>Geister</strong> (mit Wäscheklammer): Eingefrorene und Rausgewählte machen still weiter Aufgaben und malen Felder aus, reden und stimmen aber nicht mehr mit. Sie verraten nicht, wer sie eingefroren hat.',
+      '<strong>Geister</strong> (mit Wäscheklammer): Gefundene Eingefrorene und Rausgewählte machen nach der Sitzung still weiter Aufgaben und malen Felder aus, reden und stimmen aber nicht mehr mit. Sie verraten nicht, wer sie eingefroren hat.',
       '<strong>Die Crew gewinnt</strong>, wenn das eingekreiste Ziel-Feld erreicht ist oder alle Saboteure enttarnt sind. <strong>Die Saboteure gewinnen</strong>, wenn nur noch so viele aktive Crew-Mitglieder übrig sind wie Saboteure.',
       ...allRules(cfg)
     ];
@@ -174,7 +174,7 @@
       <div class="steps">${frozenSteps(cfg).map((t, i) => step(i + 1, t)).join('')}</div>
       <h2>Notfall!</h2>
       <div class="steps">
-        ${step(1, 'Du findest einen Eisblock-Zettel oder hast einen Verdacht? Ruf einem Mitarbeitenden „Notfall!“ zu.', true)}
+        ${step(1, 'Du findest ein eingefrorenes Kind oder hast einen Verdacht? Ruf einem Mitarbeitenden „Notfall!“ zu.', true)}
         ${step(2, 'Alle kommen in den Stuhlkreis.', true)}
         ${step(3, `${cfg.discussionMinutes} Minuten reden: Wer war wo? Wer hat sich komisch verhalten?`, true)}
         ${step(4, 'Auf „drei“ zeigen alle gleichzeitig auf eine verdächtige Person. Daumen hoch heißt: niemand.', true)}
@@ -197,7 +197,7 @@
       const rooms = roomsOfStaff(game, i);
       const sec = [];
       const before = [];
-      if (s.leader) before.push('Ziel-Feld auf dem Poster einkreisen (Tabelle Seite 1)', 'Rollenzettel abzählen, Regeln vorlesen', 'Jedem Kind einen Eisblock-Zettel und eine Wäscheklammer geben');
+      if (s.leader) before.push('Ziel-Feld auf dem Poster einkreisen (Tabelle Seite 1)', 'Rollenzettel abzählen, Regeln vorlesen', 'Jedem Kind einen Zettel „Eingefroren“ und eine Wäscheklammer geben');
       if (sport.length) before.push(`Schilder ${sport.map((x) => x.id).join(', ')} aufhängen`);
       if (puz.length) before.push(`Stapel ${puz.map((x) => x.id).join(', ')} auslegen: Runde 1 oben`, 'Lösungsblatt und Stift bereithalten');
       if (!st.length) before.push('Uhr bereithalten', 'Wissen, wo alle Räume sind');
@@ -205,16 +205,16 @@
       const during = [];
       if (sport.length) during.push(`Bei ${sport.map((x) => x.id).join(', ')} zuschauen, dann Kürzel auf die Karte`);
       if (puz.length) during.push(`Codes von ${puz.map((x) => x.id).join(', ')} prüfen: Runde, Station und Variante auf der Karte, dann Lösungsblatt (ab Seite ${refs.solutions})`, 'Richtig: Kürzel ins Feld. Falsch: zurück zum Rätsel');
-      if (s.leader) during.push('Ausmalen nur mit Kürzel', cfg.frozenTask ? 'Geister zeigen beim ersten Ausmalen ihr Eis-Rätsel: mit dem Lösungsblatt prüfen' : 'Geister erkennt man an der Wäscheklammer', 'Rollen nie verraten');
+      if (s.leader) during.push('Ausmalen nur mit Kürzel', 'Eingefrorene erkennt man am Zettel „Eingefroren“, Geister an der Wäscheklammer', 'Rollen nie verraten');
       if (!st.length) during.push(`Runden starten und nach ${cfg.roundMinutes} Minuten beenden`, 'Wo es sich staut, beim Prüfen helfen', 'Mitschreiben, wer wen verdächtigt hat');
       rooms.forEach((rn) => { const room = cfg.rooms.find((r) => r.name === rn); lines(room.rules).forEach((l) => during.push('Achten auf: ' + l)); });
       sec.push(['Während der Runde', during]);
       const notfall = s.leader
-        ? ['„Notfallsitzung!“ rufen, alle in den Stuhlkreis', `${cfg.discussionMinutes} Minuten reden lassen, dann auf drei zeigen`, 'Stimmen zählen, Rausgewählte zeigen ihren Zettel', 'Gefundene Eisblock-Zettel einsammeln: So wissen alle, wer eingefroren ist']
-        : ['Alle Kinder aus deinem Bereich in den Stuhlkreis schicken', 'Gefundene Eisblock-Zettel mitbringen', 'Selbst mitkommen'];
+        ? ['„Notfallsitzung!“ rufen, alle in den Stuhlkreis', `${cfg.discussionMinutes} Minuten reden lassen, dann auf drei zeigen`, 'Stimmen zählen, Rausgewählte zeigen ihren Zettel', 'Gefundene Eingefrorene werden Geister: Wäscheklammer an den Ärmel'].concat(cfg.frozenTask ? ['Eis-Rätsel der Gefundenen prüfen (Lösungsblatt): richtig = 1 Bonusfeld'] : [])
+        : ['Alle Kinder aus deinem Bereich in den Stuhlkreis schicken', 'Eingefrorene Kinder mitbringen', 'Selbst mitkommen'];
       sec.push(['Bei „Notfall!“', notfall]);
       const between = [];
-      if (s.leader) between.push('Rollenzettel einsammeln und neu ziehen lassen', 'Eisblock-Zettel zurückgeben, Wäscheklammern abnehmen', 'Aufgabenkarten der nächsten Runde austeilen', 'Nächste Posterzeile, Ziel-Feld einkreisen');
+      if (s.leader) between.push('Rollenzettel einsammeln und neu ziehen lassen', 'Zettel „Eingefroren“ zurückgeben, Wäscheklammern abnehmen', 'Aufgabenkarten der nächsten Runde austeilen', 'Nächste Posterzeile, Ziel-Feld einkreisen');
       if (puz.length) between.push(`Oberstes Blatt der Stapel ${puz.map((x) => x.id).join(', ')} wegnehmen`);
       if (!between.length) between.push('Beim Austeilen helfen');
       sec.push(['Zwischen den Runden', between]);
@@ -291,12 +291,12 @@
     return pages;
   }
 
-  // ---------- Eisblock-Zettel ----------
+  // ---------- Zettel „Eingefroren“ ----------
   function icePages(game) {
     const slips = [];
-    for (let k = 1; k <= game.kids; k++) slips.push(`<div class="slip"><div class="slip-title">EISBLOCK</div><div>Hier wurde <strong>Karte ${k}</strong> eingefroren.<br>Gefunden? Ruf „Notfall!“</div></div>`);
+    for (let k = 1; k <= game.kids; k++) slips.push(`<div class="frozen-slip"><div class="frozen-title">EINGEFROREN</div><div class="frozen-text">Karte ${k}</div><div>Ich wurde eingefroren und warte still.<br>Du hast mich gefunden? Ruf „Notfall!“</div></div>`);
     const pages = [];
-    for (let i = 0; i < slips.length; i += 15) pages.push(page('iceblocks', `<div class="cut-note">Eisblock-Zettel · einer pro Kind, für alle Runden · ausschneiden</div><div class="cutgrid slips">${slips.slice(i, i + 15).join('')}</div>`, { inCls: 'tight' }));
+    for (let i = 0; i < slips.length; i += 6) pages.push(page('iceblocks', `<div class="cut-note">Zettel „Eingefroren“ · einer pro Kind, für alle Runden · ausschneiden</div><div class="cutgrid frozen">${slips.slice(i, i + 6).join('')}</div>`, { inCls: 'tight' }));
     return pages;
   }
 
@@ -309,7 +309,7 @@
     const cols = perPage === 2 ? 1 : 2;
     game.rounds.forEach((rd) => {
       const cards = rd.cards.map((c, k) => {
-        const ice = cfg.frozenTask ? `<div class="ice"><div><strong>Eis-Rätsel</strong> (nur wenn du eingefroren bist, danach bist du ein Geist): ${rd.ice[k].html}</div><div class="codebox">Lösung</div></div>` : '';
+        const ice = cfg.frozenTask ? `<div class="ice"><div><strong>Eis-Rätsel</strong> (nur wenn du eingefroren bist, zum Lösen beim Warten): ${rd.ice[k].html}</div><div class="codebox">Lösung</div></div>` : '';
         return `<div class="card">
           <div class="card-head"><strong>Runde ${rd.no} · Karte ${c.nr}</strong><span>Name: ____________</span></div>
           ${c.tasks.map((t) => `<div class="task"><div class="tag${t.station.puzzle ? ' red-bg' : ''}">${t.station.id}</div><div class="grow"><strong>${esc(t.station.title)}</strong><div class="small">${esc(t.station.roomName)}${t.variant ? ' · Variante ' + t.variant : ''}</div></div><div class="codebox">${t.variant ? 'Code + Kürzel' : 'Kürzel'}</div></div>`).join('')}
