@@ -1,5 +1,5 @@
 // Baut aus der Konfiguration das komplette Spiel: Stationen, Zuteilung,
-// Aufgabenkarten pro Runde, Rätsel mit Varianten, Eis-Rätsel und Lösungen.
+// Aufgabenkarten pro Runde, Rätsel mit Varianten und Lösungen.
 (function () {
   const VAR = 'ABCDEF';
   const PUZZLE_CYCLE = ['cipher', 'anagram', 'nav', 'chain', 'mirror'];
@@ -221,7 +221,6 @@
     const kids = Math.max(2, +cfg.kids);
     const sab = saboteursFor(cfg, kids);
     const pickWord = makeWordPicker(r, warnings);
-    const pickIce = makeWordPicker(rng((+cfg.seed || 1) + 7), warnings, true);
     const usedNums = new Set();
     const history = {};
     const ids = stations.map((s) => s.id);
@@ -240,8 +239,7 @@
         for (let v = 0; v < cfg.variants; v++) puzzles[s.id].push(makePuzzle(s.puzzle, r, pickWord, usedNums));
       });
       const cards = buildCards(cfg, stations, kids, r, history);
-      const ice = cfg.frozenTask ? cards.map(() => makePuzzle('anagram', r, (mn, mx) => pickIce(4, 6), usedNums)) : [];
-      rounds.push({ no: rn, puzzles, cards, ice });
+      rounds.push({ no: rn, puzzles, cards });
     }
     return { cfg, stations, leader, kids, sab, goal: goalFor(cfg, kids), goalFor: (k) => goalFor(cfg, k), saboteursFor: (k) => saboteursFor(cfg, k), rounds, warnings: [...warnings], VAR };
   };

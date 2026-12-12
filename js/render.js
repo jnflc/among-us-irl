@@ -50,8 +50,8 @@
   function frozenSteps(cfg) {
     return [
       'Setz dich sofort hin, wo du eingefroren wurdest, und sei still.',
-      cfg.frozenTask ? 'Während du wartest, löst du still das <strong>Eis-Rätsel</strong> unten auf deiner Karte.' : 'Warte still, bis dich jemand findet.',
-      `Hat dich jemand gefunden, wirst du nach der Sitzung ein <strong>Geist</strong>: Du bekommst ein Geist-Schild und steckst es mit der Wäscheklammer vorne an deine Kleidung. ${ghostCrewText(cfg)}${cfg.frozenTask ? ' Ist dein Eis-Rätsel richtig, darfst du gleich ein Bonusfeld ausmalen.' : ''}`
+      'Warte still, bis dich jemand findet und „Notfall!“ ruft.',
+      `Hat dich jemand gefunden, wirst du nach der Sitzung ein <strong>Geist</strong>: Du bekommst ein Geist-Schild und steckst es mit der Wäscheklammer vorne an deine Kleidung. ${ghostCrewText(cfg)}`
     ];
   }
 
@@ -224,7 +224,7 @@
       rooms.forEach((rn) => { const room = cfg.rooms.find((r) => r.name === rn); lines(room.rules).forEach((l) => during.push('Achten auf: ' + l)); });
       sec.push(['Während der Runde', during]);
       const notfall = s.leader
-        ? ['„Notfallsitzung!“ rufen, alle in den Stuhlkreis', `${cfg.discussionMinutes} Minuten reden lassen, dann auf drei zeigen`, 'Stimmen zählen, Rausgewählte zeigen ihren Zettel', 'Gefundene Eingefrorene und Rausgewählte bekommen ein Geist-Schild mit Wäscheklammer'].concat(cfg.frozenTask ? ['Eis-Rätsel der Gefundenen prüfen (Lösungsblatt): richtig = 1 Bonusfeld'] : [])
+        ? ['„Notfallsitzung!“ rufen, alle in den Stuhlkreis', `${cfg.discussionMinutes} Minuten reden lassen, dann auf drei zeigen`, 'Stimmen zählen, Rausgewählte zeigen ihren Zettel', 'Gefundene Eingefrorene und Rausgewählte bekommen ein Geist-Schild mit Wäscheklammer']
         : ['Alle Kinder aus deinem Bereich in den Stuhlkreis schicken', 'Eingefrorene Kinder mitbringen', 'Selbst mitkommen'];
       sec.push(['Bei „Notfall!“', notfall]);
       const between = [];
@@ -249,8 +249,7 @@
     const pages = [];
     cfg.staff.forEach((s, i) => {
       const puz = stationsOfStaff(game, i).filter((x) => x.puzzle);
-      const showIce = s.leader && cfg.frozenTask;
-      if (!puz.length && !showIce) return;
+      if (!puz.length) return;
       const vars = VAR.slice(0, cfg.variants).split('');
       const blocks = [];
       if (puz.length) {
@@ -258,19 +257,12 @@
           blocks.push(`<h2>Runde ${rd.no}</h2><table class="sol"><tr class="red"><th>Station</th>${vars.map((v) => `<th>${v}</th>`).join('')}</tr>${puz.map((st) => `<tr><th>${st.id} ${esc(st.title)}</th>${rd.puzzles[st.id].map((p) => `<td>${p.answer}</td>`).join('')}</tr>`).join('')}</table>`);
         });
       }
-      let ice = '';
-      if (showIce) {
-        ice = `<h2>Eis-Rätsel</h2><table class="sol ice"><tr class="red"><th>Karte</th>${game.rounds.map((rd) => `<th>Runde ${rd.no}</th>`).join('')}</tr>${game.rounds[0].cards.map((c, k) => `<tr><th>${c.nr}</th>${game.rounds.map((rd) => `<td>${rd.ice[k].answer}</td>`).join('')}</tr>`).join('')}</table>`;
-      }
       const head = `<h1>Lösungen für ${esc(staffName(cfg, i))}</h1><p><strong>Nicht weitergeben.</strong> Ein Kind zeigt dir seine Karte: Runde, Station und Variante stehen darauf. Stimmt der Code, setzt du dein Kürzel ins Feld. Falsch? Zurück ans Rätsel.</p>`;
       // bei vielen Runden aufteilen
       const perPage = Math.max(1, Math.floor(14 / Math.max(1, puz.length + 2)));
-      if (!blocks.length) { pages.push(page('solutions', head + ice)); return; }
       for (let b = 0; b < blocks.length; b += perPage) {
-        const last = b + perPage >= blocks.length;
-        pages.push(page('solutions', head + blocks.slice(b, b + perPage).join('') + (last && ice && game.kids <= 10 ? ice : '')));
+        pages.push(page('solutions', head + blocks.slice(b, b + perPage).join('')));
       }
-      if (ice && game.kids > 10) pages.push(page('solutions', head + ice));
     });
     return pages;
   }
@@ -319,18 +311,14 @@
     const { cfg } = game;
     const pages = [];
     const n = Math.min(cfg.tasksPerCard, game.stations.length);
-    const perPage = n <= 4 ? (cfg.frozenTask ? 4 : 6) : n <= 6 ? 4 : 2;
+    const perPage = n <= 4 ? 6 : n <= 7 ? 4 : 2;
     const cols = perPage === 2 ? 1 : 2;
     game.rounds.forEach((rd) => {
-      const cards = rd.cards.map((c, k) => {
-        const ice = cfg.frozenTask ? `<div class="ice"><div><strong>Eis-Rätsel</strong> (nur wenn du eingefroren bist, zum Lösen beim Warten): ${rd.ice[k].html}</div><div class="codebox">Lösung</div></div>` : '';
-        return `<div class="card">
-          <div class="card-head"><strong>Runde ${rd.no} · Karte ${c.nr}</strong><span>Name: ____________</span></div>
-          ${c.tasks.map((t) => `<div class="task"><div class="tag${t.station.puzzle ? ' red-bg' : ''}">${t.station.id}</div><div class="grow"><strong>${esc(t.station.title)}</strong><div class="small">${esc(t.station.roomName)}${t.variant ? ' · Variante ' + t.variant : ''}</div></div><div class="codebox">${t.variant ? 'Code + Kürzel' : 'Kürzel'}</div></div>`).join('')}
-          <div class="small red mt-auto"><strong>Erst abzeichnen lassen, dann ein Feld auf dem Poster ausmalen!</strong></div>
-          ${ice}
-        </div>`;
-      });
+      const cards = rd.cards.map((c) => `<div class="card">
+          <div class="card-head"><strong>Runde ${rd.no} · Karte ${c.nr}</strong><span>Name: ______________</span></div>
+          <div class="task-list">${c.tasks.map((t) => `<div class="task"><div class="tag${t.station.puzzle ? ' red-bg' : ''}">${t.station.id}</div><div class="task-text"><strong>${esc(t.station.title)}</strong><span>${esc(t.station.roomName)}${t.variant ? ' · Variante ' + t.variant : ''}</span></div><div class="fields">${t.variant ? '<div class="field wide"><span>Code</span></div>' : ''}<div class="field"><span>Kürzel</span></div></div></div>`).join('')}</div>
+          <div class="card-foot">Erst abzeichnen lassen, dann ein Feld auf dem Poster ausmalen!</div>
+        </div>`);
       for (let i = 0; i < cards.length; i += perPage) {
         const chunk = cards.slice(i, i + perPage);
         while (chunk.length < perPage) chunk.push('<div class="card empty"></div>');

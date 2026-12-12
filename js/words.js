@@ -1,6 +1,6 @@
 // Deutsche Lösungswörter: nur Buchstaben A–Z (keine Umlaute, kein ß) und
 // keine Wörter, die im Englischen genauso geschrieben werden.
-// Die Kategorie dient beim Buchstabensalat und beim Eis-Rätsel als Tipp.
+// Die Kategorie dient beim Buchstabensalat als Tipp.
 window.WORDS = {
   'Weihnachten': ['ENGEL', 'FACKEL', 'GLOCKE', 'SCHNEE', 'TANNE', 'LATERNE', 'HIRTE', 'KRIPPE', 'KRONE', 'KERZE',
     'STIEFEL', 'GESCHENK', 'SCHLITTEN', 'KUGEL', 'WICHTEL', 'PUNSCH', 'LIEDER', 'BESCHERUNG', 'ADVENTSKRANZ',

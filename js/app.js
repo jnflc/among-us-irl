@@ -7,7 +7,7 @@
     title: 'Among Us IRL',
     kids: 11, rounds: 3, roundMinutes: 15, introMinutes: 10, outroMinutes: 5,
     tasksPerCard: 4, variants: 4, saboteurs: 'auto', goalPerCrew: 3, freezes: 3, discussionMinutes: 2,
-    frozenTask: true, ghostTasks: true, ghostSabotage: true, sabotagePerRound: 1, sabotageMinutes: 1, seed: 42,
+    ghostTasks: true, ghostSabotage: true, sabotagePerRound: 1, sabotageMinutes: 1, seed: 42,
     rooms: [
       { name: 'Gemeinderaum', alias: 'Maschinenraum', code: 'M', type: 'sport', stations: 5, rules: '' },
       { name: 'Kirche', alias: 'Brücke', code: 'B', type: 'raetsel', stations: 5, rules: 'In der Kirche darfst du dich frei bewegen, aber nichts anfassen außer den Rätselblättern.' }
@@ -37,7 +37,6 @@
     $('f-title').value = cfg.title;
     NUMS.forEach((k) => { $('f-' + k).value = cfg[k]; });
     $('f-saboteurs').value = String(cfg.saboteurs);
-    $('f-frozenTask').checked = !!cfg.frozenTask;
     $('f-ghostTasks').checked = !!cfg.ghostTasks;
     $('f-ghostSabotage').checked = !!cfg.ghostSabotage;
     $('f-extraRules').value = cfg.extraRules || '';
@@ -50,7 +49,6 @@
       cfg[k] = Math.min(hi, Math.max(lo, v)); e.target.value = cfg[k]; changed(true);
     }));
     $('f-saboteurs').addEventListener('change', (e) => { cfg.saboteurs = e.target.value === 'auto' ? 'auto' : +e.target.value; changed(); });
-    $('f-frozenTask').addEventListener('change', (e) => { cfg.frozenTask = e.target.checked; changed(); });
     $('f-ghostTasks').addEventListener('change', (e) => { cfg.ghostTasks = e.target.checked; changed(); });
     $('f-ghostSabotage').addEventListener('change', (e) => { cfg.ghostSabotage = e.target.checked; changed(); });
     $('f-extraRules').addEventListener('input', (e) => { cfg.extraRules = e.target.value; changed(); });
